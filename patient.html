@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard | Telemedicine Nabha</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PWA manifest link (for Offline-First support) -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="relative min-h-screen">
+        <!-- Mobile menu button -->
+        <div class="absolute top-6 left-4 z-20 md:hidden">
+            <button id="mobile-menu-button" class="text-gray-900 focus:outline-none">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="bg-gray-900 text-gray-200 w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:fixed md:translate-x-0 h-screen overflow-y-auto transition duration-300 ease-in-out z-30 shadow-lg">
+            <a href="#" class="text-white flex items-center px-4 space-x-2">
+                <svg class="w-8 h-8 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span class="text-xl font-extrabold">Chikitsa Connect</span>
+            </a>
+            <nav id="sidebar-nav">
+                <a href="landing.html" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="home.svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                    <span class="font-medium">Home</span>
+                </a>
+            <nav id="sidebar-nav">
+                <a href="#consult-doctor" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                    <span class="font-medium">Consult Doctor</span>
+                </a>
+                <a href="#today-actions" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                     <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    <span class="font-medium">Today's Actions</span>
+                </a>
+                <a href="#health-missions" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                    <span class="font-medium">Health Missions</span>
+                </a>
+                 <a href="#voice-diary" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                    <span class="font-medium">Voice Diary</span>
+                </a>
+                <a href="#health-records" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    <span class="font-medium">Health Records</span>
+                </a>
+                <a href="#pharmacy-stock" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                    <span class="font-medium">Pharmacy Stock</span>
+                </a>
+                 <a href="#health-map" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    <span class="font-medium">Health Map</span>
+                </a>
+                <a href="#connectivity-help" class="sidebar-link flex items-center space-x-3 px-4 py-2.5 rounded-md hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.546-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <span class="font-medium">Help</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 md:ml-64">
+            <div id="app" class="max-w-4xl mx-auto p-4 md:p-6 pt-16 md:pt-6">
+                <!-- Header: Welcome, Language, Voice & Status -->
+     <header class="flex justify-between items-center mb-6 bg-white p-4 shadow-md sticky top-0 z-50">
+
+    <div>
+        <h1 class="text-xl md:text-2xl font-bold text-gray-900">Hello, Priya!</h1>
+        <p class="text-sm text-gray-500 flex items-center mt-1">
+            <span id="online-status-icon" class="w-2.5 h-2.5 rounded-full mr-2"></span>
+            <span id="online-status-text">Online & Synced</span>
+        </p>
+    </div>
+    <div class="flex items-center space-x-3">
+        <div id="google_translate_element" class="border border-gray-300 rounded-full px-3 py-1.5 bg-white">
+            <!-- 🌍 Language Selector -->
+      <label for="languageSelector" class="visually-hidden">Select Language</label>
+      <select id="languageSelector">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="bn">বাংলা</option>
+        <option value="ta">தமிழ்</option>
+        <option value="te">తెలుగు</option>
+        <option value="mr">मराठी</option>
+        <option value="gu">ગુજરાતી</option>
+      </select>
+        </div>
+        <button class="bg-blue-600 text-white rounded-full p-2.5 hover:bg-blue-700 transition-all card-shadow focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+           <!-- icon SVG -->
+        </button>
+    </div>
+</header>
+
+
+        
+                <!-- Main Action: Consult a Doctor with Live Status -->
+                <section id="consult-doctor" class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 rounded-2xl card-shadow transition-all mb-8 online-only">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="text-xl font-bold">Consult a Doctor</h2>
+                            <p class="text-blue-100 text-sm mb-4">No need to travel. Connect from home.</p>
+                        </div>
+                        <div id="doctor-status-badge" class="flex items-center space-x-2 bg-white/20 rounded-full px-3 py-1 text-xs font-medium">
+                            <span class="w-2 h-2 bg-green-400 rounded-full animate-ping"></span>
+                            <span>Doctor Available</span>
+                        </div>
+                    </div>
+                    <button class="w-full bg-white text-blue-700 font-bold py-3 rounded-lg hover:bg-blue-50 transition-all pulse-animation">Start Video/Audio Call</button>
+                </section>
+        
+                <!-- Offline Notice -->
+                <section class="offline-only bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg mb-8">
+                    <h3 class="font-bold">You are Offline</h3>
+                    <p class="text-sm">Some features are limited. You can still view downloaded records and call for help.</p>
+                </section>
+        
+                <!-- Today's Health Actions -->
+                <section id="today-actions" class="mb-8">
+                    <h2 class="text-lg font-semibold mb-3">Today's Health Actions</h2>
+                    <div class="space-y-3">
+                        <div class="bg-white p-4 rounded-xl card-shadow flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="bg-green-100 text-green-700 rounded-full p-2.5 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                                <div>
+                                    <p class="font-semibold">Appointment with Dr. Sharma</p>
+                                    <p class="text-sm text-gray-600">Today at 4:00 PM</p>
+                                </div>
+                            </div>
+                            <button class="bg-green-600 text-white font-semibold px-4 py-2 rounded-lg text-sm online-only">Join Call</button>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl card-shadow flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="bg-purple-100 text-purple-700 rounded-full p-2.5 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+                                <div>
+                                    <p class="font-semibold">New Prescription Ready</p>
+                                    <p class="text-sm text-gray-600">From your last consultation</p>
+                                </div>
+                            </div>
+                            <a href="#pharmacy-stock" class="bg-purple-600 text-white font-semibold px-4 py-2 rounded-lg text-sm online-only">Check Stock</a>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- My Health Missions -->
+                <section id="health-missions" class="mb-8">
+                    <h2 class="text-lg font-semibold mb-3">My Health Missions</h2>
+                    <div class="bg-white p-5 rounded-xl card-shadow">
+                        <div class="flex justify-between items-center mb-3">
+                            <div>
+                                <p class="font-semibold">Weekly Progress</p>
+                                <p class="text-sm text-gray-600">2 of 5 missions completed</p>
+                            </div>
+                            <div class="flex items-center space-x-1 text-yellow-500">
+                                <span class="font-bold text-lg">🏆 25</span> <span class="text-xs text-gray-500">Points</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                            <div class="bg-green-500 h-2.5 rounded-full" style="width: 40%"></div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked>
+                                    <label class="ml-3 text-sm font-medium">Take a 15-min walk</label>
+                                </div>
+                                <span class="text-xs font-bold text-green-600">+10 Points</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg opacity-60">
+                                <div class="flex items-center">
+                                    <input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                    <label class="ml-3 text-sm font-medium">Take evening medication</label>
+                                </div>
+                                <span class="text-xs font-bold text-gray-500">+10 Points</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+        
+                <!-- My Voice Health Diary -->
+                <section id="voice-diary" class="bg-white p-6 rounded-2xl card-shadow transition-all mb-8">
+                   <h2 class="text-lg font-semibold">My Voice Health Diary</h2>
+                    <p class="text-sm text-gray-600 mt-1 mb-4">Record how you're feeling today. Your doctor can listen before your next visit.</p>
+                    <button class="w-full flex items-center justify-center bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition-all space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                        <span>Tap and Hold to Record</span>
+                    </button>
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-500 mb-2">Recent Entries</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    <span class="text-sm font-medium">"Feeling a bit tired today..."</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Yesterday, 8 PM</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Digital Health Records -->
+                <section id="health-records" class="bg-white p-6 rounded-2xl card-shadow transition-all mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold">My Health Records</h2>
+                        <a href="#" class="text-sm font-medium text-blue-600 hover:underline">View All</a>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <a href="#" class="flex items-center p-4 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-blue-600 mr-3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <div>
+                                <span class="font-medium">Prescriptions</span>
+                                <p class="text-xs text-green-700 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mr-1"><path d="M20 6 9 17l-5-5"/></svg> <span>Saved Offline</span></p>
+                            </div>
+                        </a>
+                        <a href="#" class="flex items-center p-4 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-blue-600 mr-3"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                            <div>
+                                <span class="font-medium">Lab Reports</span>
+                                 <p class="text-xs text-gray-500 online-only">Online Access</p>
+                            </div>
+                        </a>
+                        <div class="flex items-center p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <img src="https://placehold.co/24x24/3B82F6/FFFFFF?text=A" alt="ABHA logo" class="w-6 h-6 mr-3">
+                            <div>
+                                <span class="font-medium">ABHA Linked</span>
+                                <p class="text-xs text-gray-600 font-mono">12-3456-7890-1234</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Check Local Pharmacy Stock -->
+                <section id="pharmacy-stock" class="bg-white p-6 rounded-2xl card-shadow transition-all mb-8 online-only">
+                   <h2 class="text-lg font-semibold mb-1">Check Local Pharmacy Stock</h2>
+                    <p class="text-sm text-gray-600 mb-4">Real-time availability of your prescribed medicines.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-semibold">Paracetamol (500mg)</h3>
+                            <div class="mt-2 space-y-2">
+                                <div class="flex justify-between items-center text-sm p-3 bg-green-50 rounded-lg">
+                                    <div>
+                                        <p class="font-medium text-green-800">Available at Apollo Pharmacy</p>
+                                        <p class="text-xs text-gray-500">Patiala Gate, Nabha (2.1 km)</p>
+                                    </div>
+                                    <button class="bg-green-600 text-white font-semibold px-3 py-1.5 rounded-md text-xs">Get Delivered</button>
+                                </div>
+                                <div class="flex justify-between items-center text-sm p-3 bg-red-50 rounded-lg">
+                                     <div>
+                                        <p class="font-medium text-red-800">Out of Stock at Garg Medical</p>
+                                        <p class="text-xs text-gray-500">Sadar Bazar, Nabha (3.5 km)</p>
+                                    </div>
+                                     <button class="bg-gray-400 text-white font-semibold px-3 py-1.5 rounded-md text-xs cursor-not-allowed" disabled>Unavailable</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+        
+                <!-- Interactive Health Map of Nabha -->
+                <section id="health-map" class="mb-8 online-only">
+                     <h2 class="text-lg font-semibold mb-3">Your Local Health Map</h2>
+                     <div class="bg-white p-2 rounded-2xl card-shadow">
+                        <div class="aspect-w-16 aspect-h-9 rounded-xl overflow-hidden">
+                             <img src="https://placehold.co/600x350/E0F2FE/0284C7?text=Interactive+Map+of+Nabha" alt="Map of Nabha showing clinics and pharmacies" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+                             <div class="flex flex-col items-center">
+                                <span class="bg-blue-100 text-blue-800 rounded-full h-8 w-8 flex items-center justify-center font-bold">P</span>
+                                <span class="mt-1 font-medium">Pharmacies</span>
+                             </div>
+                             <div class="flex flex-col items-center">
+                                <span class="bg-green-100 text-green-800 rounded-full h-8 w-8 flex items-center justify-center font-bold">C</span>
+                                <span class="mt-1 font-medium">Clinics</span>
+                             </div>
+                             <div class="flex flex-col items-center">
+                                <span class="bg-red-100 text-red-800 rounded-full h-8 w-8 flex items-center justify-center font-bold">H</span>
+                                <span class="mt-1 font-medium">Hospital</span>
+                             </div>
+                             <div class="flex flex-col items-center">
+                                <span class="bg-yellow-100 text-yellow-800 rounded-full h-8 w-8 flex items-center justify-center font-bold">A</span>
+                                <span class="mt-1 font-medium">ASHA</span>
+                             </div>
+                        </div>
+                     </div>
+                </section>
+        
+                <!-- AI Symptom Checker -->
+                <section id="symptom-checker" class="bg-white p-6 rounded-2xl card-shadow transition-all mb-8 online-only">
+                    <div class="flex flex-col md:flex-row items-center md:space-x-6">
+                        <div class="text-center md:text-left">
+                            <h2 class="text-lg font-semibold">Feeling Unwell?</h2>
+                            <p class="text-sm text-gray-600 mt-1 mb-4">Use our AI tool for initial guidance. This is not a final diagnosis.</p>
+                            <button class="bg-blue-600 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition-all">Start Symptom Check</button>
+                        </div>
+                        <img src="https://placehold.co/200x150/E0F2FE/0284C7?text=Tap+Body+Part" alt="Illustration of human body for symptom checking" class="mt-4 md:mt-0 rounded-lg">
+                    </div>
+                </section>
+        
+                <!-- My Health Community -->
+                <section id="health-community" class="mb-8">
+                     <h2 class="text-lg font-semibold mb-3">My Health Community</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-5 rounded-xl card-shadow online-only">
+                            <h3 class="font-semibold mb-2">Popular Topics</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex justify-between items-center"><a href="#" class="text-blue-600 hover:underline">Managing Diabetes</a> <span class="text-gray-500">12 posts</span></li>
+                                <li class="flex justify-between items-center"><a href="#" class="text-blue-600 hover:underline">Seasonal Flu Precautions</a> <span class="text-gray-500">8 posts</span></li>
+                            </ul>
+                            <button class="mt-4 w-full bg-gray-100 text-gray-800 font-semibold py-2 rounded-lg text-sm hover:bg-gray-200">Join Discussion</button>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl card-shadow">
+                             <h3 class="font-semibold mb-2">Health Tip of the Day</h3>
+                             <p class="text-sm text-gray-700">Always drink boiled or filtered water to avoid common waterborne diseases during this season.</p>
+                        </div>
+                    </div>
+                </section>
+        
+                <!-- Connectivity & Help -->
+                <section id="connectivity-help" class="bg-white p-6 rounded-2xl card-shadow transition-all">
+                     <h2 class="text-lg font-semibold mb-3">Connectivity & Help</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="font-semibold">Offline Access</h3>
+                            <p class="text-sm text-gray-600 mt-1 mb-3">Your prescriptions are saved on this device. Sync when you have internet.</p>
+                            <button class="w-full bg-blue-100 text-blue-800 font-semibold py-2 rounded-lg text-sm hover:bg-blue-200">Manage Offline Data</button>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                             <h3 class="font-semibold">No Internet? Use Other Options</h3>
+                            <div class="mt-3 space-y-2">
+                                 <a href="tel:18001234567" class="block w-full text-center bg-red-100 text-red-800 font-semibold py-2 rounded-lg text-sm hover:bg-red-200">Call Us (IVR Service)</a>
+                                 <a href="#" class="block w-full text-center bg-green-100 text-green-800 font-semibold py-2 rounded-lg text-sm hover:bg-green-200 online-only">Use WhatsApp Bot</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>  
+            <div class="carousel-section">
+  <div class="carousel-header">
+    <h2>Book an appointment for an in-clinic consultation</h2>
+    <p>Find experienced doctors across all specialties</p>
+  </div>
+
+<link rel="stylesheet" href="dashboard.css">
+  <div class="carousel-container">
+ 
+    <button class="carousel-btn prev">‹</button>
+
+    <div class="carousel-track">
+      <div class="carousel-card">
+        <img src="https://www.practostatic.com/consumer-home/desktop/images/1558283618/sp-dentist@2x.jpg" alt="Dentist">
+        <h6>Dentist</h6>
+        <p>Teething troubles? Schedule a dental checkup</p>
+      </div>
+
+      <div class="carousel-card">
+        <img src="https://www.practostatic.com/consumer-home/desktop/images/1558283618/sp-gynecologist@2x.jpg" alt="Gynecologist/Obstetrician">
+        <h6>Gynecologist/Obstetrician</h6>
+        <p>Explore women’s health, pregnancy & infertility treatments</p>
+      </div>
+
+      <div class="carousel-card">
+        <img src="https://www.practostatic.com/consumer-home/desktop/images/1558283618/sp-dietitian@2x.jpg" alt="Dietitian/Nutrition">
+        <h6>Dietitian/Nutrition</h6>
+        <p>Get guidance on eating right, weight management & sports nutrition</p>
+      </div>
+
+      <!-- ➕ Add more cards as needed -->
+    </div>
+
+    <button class="carousel-btn next">›</button>
+  </div>
+</div>
+</div>
+    
+    <!-- Footer Start -->
+<footer class="footer">
+  <div class="footer-container">
+    
+    <!-- Practo Info -->
+    <div class="footer-column">
+      <h4>Chikitsa Connect</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- For patients -->
+    <div class="footer-column">
+      <h4>For patients</h4>
+      <ul>
+        <li><a href="#">Search for doctors</a></li>
+        <li><a href="#">Search for medical store</a></li>
+        <li><a href="#">Search for clinics</a></li>
+        <li><a href="#">Read health articles</a></li>
+        <li><a href="#">Read about medicines</a></li>
+      </ul>
+    </div>
+
+    <!-- For doctors & clinics -->
+    <div class="footer-column">
+      <h4>For doctors</h4>
+      <ul>
+        <li><a href="#">Chikitsa Connect Profile</a></li>
+      </ul>
+      <h4>For Medical retailers</h4>
+      <ul>
+        <li><a href="#">update</a></li>
+        <li><a href="#">articles</a></li>
+      </ul>
+    </div>
+        <!-- More & Social -->
+    <div class="footer-column">
+      <h4>More</h4>
+      <ul>
+        <li><a href="#">Help</a></li>
+        <li><a href="#">Developers</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms & Conditions</a></li>
+        <li><a href="#">Healthcare Directory</a></li>
+      </ul>
+    </div>
+        <!-- Social -->
+    <div class="footer-column">  
+     <h4>Social</h4>
+      <ul>
+        <li><a href="#">Whatsapp</a></li>
+        <li><a href="#">Github</a></li>
+      </ul></div>
+  </div>
+
+  <!-- Bottom copyright -->
+  <div class="footer-bottom">
+    <p>© <span id="year"></span> Chikitsa Connect. All rights reserved.</p>
+  </div>
+</footer>
+<!-- Footer End -->
+ <style>
+ html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .transition-all {
+            transition: all 0.3s ease-in-out;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .card-shadow:hover {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+            transform: translateY(-2px);
+        }
+        .pulse-animation {
+            animation: pulse 2.5s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.02);
+                opacity: .95;
+            }
+        }
+        .online-only {
+            transition: opacity 0.3s, filter 0.3s;
+        }
+        .is-offline .online-only {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(80%);
+        }
+        .offline-only {
+            display: none;
+        }
+        .is-offline .offline-only {
+            display: block;
+        }
+        .mission-progress {
+            background: linear-gradient(to right, #4ade80 var(--progress, 0%), #e5e7eb 0);
+        }
+        /* Sidebar active link style */
+        .sidebar-link-active {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+        
+        /* Google Translate Widget Styling */
+        .goog-te-gadget-simple {
+            background-color: transparent !important;
+            border: none !important;
+        }
+        .goog-te-gadget-simple .goog-te-menu-value span {
+            color: #1f2937 !important; /* Tailwind gray-800 */
+            font-weight: 500 !important;
+        }
+        .goog-te-gadget-icon {
+            display: none !important;
+        }
+        body > .skiptranslate {
+            display: none !important;
+        }
+        .goog-te-banner-frame.skiptranslate {
+            display: none !important;
+        }
+        body {
+            top: 0px !important; 
+        }
+/* Section */
+.carousel-section {
+  max-width: 1100px;
+  margin: 60px auto;
+  padding: 0 20px;
+  font-family: Lato, Helvetica, Arial, sans-serif;
+}
+
+.carousel-header {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.carousel-header h2 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+  color: #222;
+}
+
+.carousel-header p {
+  font-size: 16px;
+  margin-top: 5px;
+  color: #555;
+}
+
+/* Carousel Container */
+.carousel-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Track */
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+  gap: 20px;
+}
+
+/* Card */
+.carousel-card {
+  flex: 0 0 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 12px;
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.carousel-card:hover {
+  transform: translateY(-5px);
+}
+
+.carousel-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.carousel-card h6 {
+  margin: 12px 0 4px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #111;
+}
+
+.carousel-card p {
+  font-size: 14px;
+  color: #444;
+}
+
+/* Buttons */
+.carousel-btn {
+  background: #0066cc;
+  color: #fff;
+  border: none;
+  font-size: 28px;
+  width: 40px;
+  height: 60px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.3s;
+}
+
+.carousel-btn:hover {
+  background: #004c99;
+}
+
+.carousel-btn.prev {
+  position: absolute;
+  left: 0;
+  z-index: 10;
+}
+
+.carousel-btn.next {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+}
+/* Section */
+.carousel-section {
+  max-width: 1100px;
+  margin: 60px auto;
+  padding: 0 20px;
+  font-family: Lato, Helvetica, Arial, sans-serif;
+}
+
+.carousel-header {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.carousel-header h2 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+  color: #222;
+}
+
+.carousel-header p {
+  font-size: 16px;
+  margin-top: 5px;
+  color: #555;
+}
+
+/* Carousel Container */
+.carousel-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Track */
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+  gap: 20px;
+}
+
+/* Card */
+.carousel-card {
+  flex: 0 0 280px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 12px;
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.carousel-card:hover {
+  transform: translateY(-5px);
+}
+
+.carousel-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.carousel-card h6 {
+  margin: 12px 0 4px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #111;
+}
+
+.carousel-card p {
+  font-size: 14px;
+  color: #444;
+}
+
+/* Buttons */
+.carousel-btn {
+  background: #0066cc;
+  color: #fff;
+  border: none;
+  font-size: 28px;
+  width: 40px;
+  height: 60px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.3s;
+}
+
+.carousel-btn:hover {
+  background: #004c99;
+}
+
+.carousel-btn.prev {
+  position: absolute;
+  left: 0;
+  z-index: 10;
+}
+
+.carousel-btn.next {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+}
+/* Footer styling */
+.footer {
+  background-color: #1a237e; /* dark blue */
+  color: white;
+  padding: 40px 20px 20px;
+  font-family: Arial, sans-serif;
+}
+
+.footer-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.footer-column {
+  width: 18%;
+  min-width: 200px;
+  margin-bottom: 20px;
+}
+
+.footer-column h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+
+
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer-column ul li {
+  margin: 6px 0;
+}
+
+.footer-column ul li a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.footer-column ul li a:hover {
+  text-decoration: underline;
+  color: #fff;
+}
+
+/* Bottom text */
+.footer-bottom {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  border-top: 1px solid #444;
+  padding-top: 15px;
+  color: #ccc;
+}
+</style>
+
+</body>
+<script src="dashboard.js"></script>
+</html>

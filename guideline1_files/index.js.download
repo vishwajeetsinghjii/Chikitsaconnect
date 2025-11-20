@@ -1,0 +1,1007 @@
+var iceServers = [{
+    urls: "stun:stun.instavc.com:19302"
+}, {
+    urls: [
+        "turn:turn.instavc.com:443?transport=tcp",
+        "turn:turn.instavc.com:443?transport=udp",
+        "turn:awsturn.instavc.com:443?transport=tcp",
+        "turn:awsturn.instavc.com:443?transport=udp"
+    ],
+    credential: "admin123",
+    username: "admin"
+}];
+const domainSuffix = 'invc.vc';
+var peers = new Map();
+var setRemoateDescStatus = false;
+var localStream;
+var remoteStream;
+var tickleCandiate = [];
+var audioMuteStatus = true;
+var videoHideStatus = true;
+var peerConnection
+var meetingId;
+var meetingStartTime;
+var bowser;
+
+// const domainSuffix = 'instavc.com';
+initPC = 0;
+async function ajax(url) {
+    return new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.addEventListener("load", function () {
+            try {
+                resolve(this.responseText);
+            } catch (error) {
+                reject(error);
+            }
+        });
+        request.open("GET", url);
+        request.send();
+        request.addEventListener("error", reject)
+    });
+}
+var localVideoStream = null;
+var sessionId = '';
+/** @returns {void} */
+
+connectServer = (connectionItem) => {
+    const socket = io(connectionItem.serverURL, {
+        reconnectionDelayMax: 10000,
+        auth: {
+            token: connectionItem.authToken
+        },
+        query: {
+            "uid": connectionItem.uid,
+            "projectId": connectionItem.projectId,
+            "selfName": connectionItem.selfName,
+            "appName": connectionItem.appName,
+            "encounterUid": connectionItem.encounterUid
+        }
+    });
+
+    socket.on("connected", (data) => {
+        connectionItem.func && connectionItem.func.connected && connectionItem.func.connected(data);
+    });
+
+    socket.on('disconnect', () => {
+        console.log('socket disconnected')
+    })
+
+    socket.on('conf_response', async (data) => {
+        const _data = JSON.parse(data);
+        switch (_data.type) {
+            case 'incoming':
+                connectionItem.func && connectionItem.func.incoming && connectionItem.func.incoming(JSON.parse(data));
+                break;
+            case 'acceptcall':
+                console.log('localStream', localStream);
+                if (localStream === undefined) {
+                    console.log('localStream is undefined')
+                    localStream = await getUserMedia();
+                }
+                if (peers.has(connectionItem.uid)) {
+                    console.log('it seems you are already in a call with', data.id);
+                    console.log('Meeting exists', meetingId, meetingStartTime);
+                    socket.emit('conf_message', JSON.stringify({
+                        encounterUid: connectionItem.encounterUid,
+                        id: _data.msgFrom,
+                        type: 'meeting_exists',
+                        meetingId: meetingId,
+                        meetingStartTime: meetingStartTime,
+                        from: connectionItem.uid
+                    }));
+                    return;
+                }
+
+                // console.log('accept call')
+                connectionItem.func && connectionItem.func.localvideo(localStream)
+                console.log('C1 - Accept', connectionItem.uid, _data.msgFrom);
+                const pc = await createPeerConnection(connectionItem.uid, socket, connectionItem, _data.msgFrom);//Remove to connectionItem.uid
+                console.log('localStream before addTrack', localStream);
+                if (localStream) {
+                    console.log('adding tracks')
+                    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                }
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                console.log('Generated Offer', offer.sdp);
+                socket.emit('conf_message', JSON.stringify({
+                    encounterUid: connectionItem.encounterUid,
+                    id: _data.msgFrom,
+                    type: 'offer',
+                    sdp: offer.sdp,
+                    from: connectionItem.uid,
+                    meetingId: _data.meetingId,
+                    meetingStartTime: _data.meetingStartTime
+                }));
+                getBandwidth()
+                break;
+            case 'offer':
+                // localStream = await getUserMedia();
+                console.log('localStream', localStream);
+                if (localStream === undefined) {
+                    console.log('localStream is undefined')
+                    localStream = await getUserMedia();
+                }
+                console.log('Offer msg', _data);
+                if (!peers.has(_data.msgFrom)) {
+                    connectionItem.func && connectionItem.func.localvideo(localStream)
+                    console.log('C2 - Offer', _data.msgFrom, connectionItem.uid);
+                    const pc = await createPeerConnection(connectionItem.uid, socket, connectionItem, _data.msgFrom);//_data.msgFrom
+                    console.log('localStream before addTrack', localStream);
+                    if (localStream) {
+                        console.log('adding tracks')
+                        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                    }
+                    console.log('Offer SDP', _data);
+
+                    meetingId = _data.meetingId
+
+                    meetingStartTime = _data.meetingStartTime
+
+                    console.log('pc state before setting remote offer', pc)
+
+                    //var sessionDesc = new RTCSessionDescription(_data);
+                    if (pc.remoteDescription === null) {
+
+                        console.log('pc state in remote', pc.remoteDescription)
+                        console.log('signaling state', pc.signalingState)
+                        try {
+
+                            await pc.setRemoteDescription({
+                                type: _data.type,
+                                sdp: _data.sdp
+                            });
+                            setRemoateDescStatus = true;
+                            socket.emit('conf_message', JSON.stringify({
+                                encounterUid: connectionItem.encounterUid,
+                                type: 'setRemoteDescription',
+                                state: 'success',
+                                id: _data.msgFrom, //_data.msgFrom,
+                                from: connectionItem.uid
+                            }));
+                            console.log('pc state in after remote', pc.remoteDescription)
+                            console.log('signaling state after setting remote', pc.signalingState)
+                        }
+                        catch (e) {
+                            socket.emit('conf_message', JSON.stringify({
+                                encounterUid: connectionItem.encounterUid,
+                                type: 'setRemoteDescription',
+                                state: 'failed',
+                                id: _data.msgFrom, //_data.msgFrom,
+                                from: connectionItem.uid
+                            }));
+                            console.log('error in set remote description', e)
+                        }
+                    }
+                    if (setRemoateDescStatus) {
+                        try {
+                            tickleCandiate.forEach(async (_candidate) => {
+                                if (_candidate !== null) {
+                                    _candidate.usernameFragment = null;
+                                }
+                                await pc.addIceCandidate(_candidate);
+                            });
+                            pc.addIceCandidate(null);
+                            socket.emit('conf_message', JSON.stringify({
+                                encounterUid: connectionItem.encounterUid,
+                                type: 'addIceCandidate',
+                                state: 'success',
+                                id: _data.msgFrom, //_data.msgFrom,
+                                from: connectionItem.uid
+                            }));
+                        }
+                        catch (e) {
+                            console.log('error in addIceCandidate', e);
+                            socket.emit('conf_message', JSON.stringify({
+                                encounterUid: connectionItem.encounterUid,
+                                type: 'addIceCandidate',
+                                state: 'failed',
+                                id: _data.msgFrom, //_data.msgFrom,
+                                from: connectionItem.uid
+                            }));
+                        }
+                    }
+                    //pc.setRemoteDescription(sessionDesc);
+                    const answer = await pc.createAnswer();
+                    await pc.setLocalDescription(answer);
+                    console.log('Generated Answer', answer)
+                    socket.emit('conf_message', JSON.stringify({
+                        encounterUid: connectionItem.encounterUid,
+                        type: 'answer',
+                        sdp: answer.sdp,
+                        id: _data.msgFrom, //_data.msgFrom,
+                        from: connectionItem.uid,
+                        meetingId: _data.meetingId,
+                        meetingStartTime: _data.meetingStartTime
+                    }));
+                    /*   await pc.setRemoteDescription({
+                           type: _data.type,
+                           sdp: _data.sdp
+                       });*/
+                    getBandwidth()
+                }
+                break;
+            case 'answer':
+                if (peers.has(connectionItem.uid)) {
+                    const pc = peers.get(connectionItem.uid);//connectionItem.uid
+                    console.log('setting answer', connectionItem.uid, _data)
+
+                    console.log('pc state before setting remote answer', pc)
+
+                    if (pc.remoteDescription === null) {
+                        try {
+
+                            console.log('pc state in remote', pc.remoteDescription)
+                            console.log('signaling state', pc.signalingState)
+
+                            await pc.setRemoteDescription({
+                                type: _data.type,
+                                sdp: _data.sdp
+                            });
+                            setRemoateDescStatus = true;
+                            socket.emit('conf_message', JSON.stringify({
+                                encounterUid: connectionItem.encounterUid,
+                                type: 'setRemoteDescription',
+                                state: 'success',
+                                id: _data.msgFrom, //_data.msgFrom,
+                                from: connectionItem.uid
+                            }));
+                            console.log('pc state in after remote', pc.remoteDescription)
+                            console.log('signaling state after setting remote', pc.signalingState)
+
+                        }
+                        catch (e) {
+                            console.log('error in setRemoteDescription', e);
+                            socket.emit('conf_message', JSON.stringify({
+                                encounterUid: connectionItem.encounterUid,
+                                type: 'setRemoteDescription',
+                                state: 'failed',
+                                id: _data.msgFrom, //_data.msgFrom,
+                                from: connectionItem.uid
+                            }));
+                        }
+                    }
+                    console.log('pc in answer', pc);
+                } else {
+                    console.log('Peer not found', connectionItem.uid);
+                }
+                break;
+            case 'candidate':
+                //if (peers.has(connectionItem.uid)){
+                //    const pc = peers.get(connectionItem.uid);
+                console.log('connectionItem.uid', connectionItem.uid)
+                console.log('Current State', _data.candidate);
+                // if(pc.remoteDescription) {
+                console.log('addIceCandidate', _data);
+                //await 
+                //pc.addIceCandidate(_data.candidate);
+                // }else{
+                // }
+                tickleCandiate.push(_data.candidate);
+                //if (_data.candidate == null) {
+                console.log('candidate null', connectionItem.uid, peers.has(connectionItem.uid));
+
+                if (peers.has(connectionItem.uid) && setRemoateDescStatus) {
+                    console.log('candiate pc');
+                    const pc = peers.get(connectionItem.uid);
+                    console.log('pc in candidate', pc);
+                    // if (pc.remoteDescription) {
+                    console.log('Pusing at last');
+                    try {
+                        tickleCandiate.forEach(async (_candidate) => {
+                            if (_candidate !== null) {
+                                _candidate.usernameFragment = null;
+                            }
+                            await pc.addIceCandidate(_candidate);
+                        });
+                        pc.addIceCandidate(null);
+                        socket.emit('conf_message', JSON.stringify({
+                            encounterUid: connectionItem.encounterUid,
+                            type: 'addIceCandidate',
+                            state: 'success',
+                            id: _data.msgFrom, //_data.msgFrom,
+                            from: connectionItem.uid
+                        }));
+                    }
+                    catch (e) {
+                        console.log('error in addIceCandidate', e);
+                        socket.emit('conf_message', JSON.stringify({
+                            encounterUid: connectionItem.encounterUid,
+                            type: 'addIceCandidate',
+                            state: 'failed',
+                            id: _data.msgFrom, //_data.msgFrom,
+                            from: connectionItem.uid
+                        }));
+                    }
+                    // }
+                }
+                //}
+                //} else {
+                //    console.log('Peer not found', connectionItem.uid);
+                //}
+                break;
+            case 'localClientDisconnect':
+                remoteStream.getTracks().forEach(track => track.stop());
+                peers.forEach(pc => {
+                    pc.remoteDescription = null;
+                    pc = null;
+                })
+                remoteStream = undefined;
+                break;
+            case 'remoteClientDisconnect':
+                localStream.getTracks().forEach(track => track.stop());
+                peers.forEach(pc => {
+                    pc.localDescription = null;
+                    pc = null;
+                })
+                tickleCandiate = [];
+                if (peers.has(connectionItem.uid)) {
+                    peers.delete(connectionItem.uid);
+                }
+                localStream = undefined;
+                socket.disconnect()
+                break;
+            case 'closeMeeting':
+
+                if (remoteStream) {
+                    remoteStream.getTracks().forEach(track => track.stop());
+                }
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                }
+                tickleCandiate = [];
+                clearInterval(statsInterval)
+                peers.forEach(pc => {
+                    if (pc.getSenders().length > 0) {
+                        pc.getSenders().forEach(async (each) => {
+                            await pc.removeTrack(each)
+                        })
+                    }
+                    pc.close();
+                    console.log('getPeers in endMeeting', pc.getSenders());
+                    pc.localDescription = null;
+                    pc.remoteDescription = null;
+                    pc = null;
+                })
+                if (peers.has(connectionItem.uid)) {
+                    peers.delete(connectionItem.uid);
+                }
+                socket.disconnect();
+                localStream = undefined;
+                remoteStream = undefined;
+                console.log('Close Meeting Called')
+                break;
+        }
+    })
+    var remoteId;
+    const startCall = (uid) => {
+        console.log('start called');
+        remoteId = uid
+        socket.emit('conf_message', JSON.stringify({
+            encounterUid: connectionItem.encounterUid,
+            id: uid,
+            type: 'incoming',
+            calldata: { from: connectionItem.uid }
+        }))
+    }
+
+    const acceptCall = async (rid) => {
+        if (peers.has(rid)) {
+            console.log('it seems you are already in a call with', rid);
+            socket.emit('conf_message', JSON.stringify({
+                encounterUid: connectionItem.encounterUid,
+                id: _data.msgFrom,
+                type: 'meeting_exists',
+                meetingId: meetingId,
+                meetingStartTime: meetingStartTime,
+                from: connectionItem.uid
+            }));
+            return;
+        }
+
+        console.log('call accepted');
+
+        socket.emit('conf_message', JSON.stringify({
+            encounterUid: connectionItem.encounterUid,
+            id: rid,
+            type: 'acceptcall',
+            calldata: { from: connectionItem.uid }
+        }))
+    }
+
+    const muteConference = (type, status) => {
+        // console.log("mute", type, status)
+        if (type === 'audio') {
+            // console.log("mute", type, status)
+            audioMuteStatus = status
+        }
+        if (type === 'video') {
+            videoHideStatus = status
+        }
+        if (localStream) {
+            localStream.getTracks().forEach(t => {
+                if (t.kind === type) {
+                    t.enabled = status;
+                    connectionItem && connectionItem.func && connectionItem.func.mute(type, status)
+                }
+            });
+        }
+    }
+
+
+    var prev_video_res_bytes = 0;
+    var prev_video_sent_bytes = 0;
+    var prev_frames_sent = 0;
+
+    const getUserAgentData = () => {
+        const ua = navigator.userAgent;
+
+        let browser;
+
+        if (bowser) {
+            browser = bowser.getParser(ua);
+        }
+
+        let flag;
+
+        if (browser) {
+            if (browser.satisfies({ chrome: '>=0', chromium: '>=0' }))
+                flag = 'chrome';
+            else if (browser.satisfies({ firefox: '>=0' }))
+                flag = 'firefox';
+            else if (browser.satisfies({ safari: '>=0' }))
+                flag = 'safari';
+            else if (browser.satisfies({ opera: '>=0' }))
+                flag = 'opera';
+            else if (browser.satisfies({ 'microsoft edge': '>=0' }))
+                flag = 'edge';
+            else
+                flag = 'unknown';
+
+            return {
+                flag,
+                os: browser.getOSName(true), // ios, android, linux...
+                platform: browser.getPlatformType(true), // mobile, desktop, tablet
+                name: browser.getBrowserName(true),
+                version: browser.getBrowserVersion(),
+                browser: browser
+            };
+        }
+
+    }
+
+    const browserDetails = getUserAgentData()
+
+    const getStats = () => {
+        let prom_stats = {
+            'displayName': connectionItem.selfName,
+            'appName': connectionItem.appName,
+            "encounterUid": connectionItem.encounterUid
+        }
+        let listOfCodecUsed = []
+        peers.forEach(async pc => {
+            await pc.getStats(null).then((stats) => {
+                stats.forEach((report) => {
+                    if (report.type === "inbound-rtp" && report.mediaType === "video") {
+
+                        prom_stats['packetLost'] = (report.packetsLost)
+
+                    }
+                    // console.log('report', report)
+                    if (report.type === "inbound-rtp" && report.mediaType === "audio") {
+
+                        if (browserDetails) {
+                            prom_stats['browser'] = browserDetails.name + "/" + browserDetails.version
+                            prom_stats['os'] = browserDetails.os
+                            prom_stats['platform'] = browserDetails.platform
+                        }
+                        else {
+                            prom_stats['browser'] = 'undefined'
+                            prom_stats['os'] = 'undefined'
+                            prom_stats['platform'] = 'undefined'
+                        }
+
+                        var bits = (report.bytesReceived - prev_video_res_bytes)
+                    }
+                    // console.log('frame_rate', prom_stats);
+                    if (report.type === 'codec') {
+                        listOfCodecUsed.push(report)
+                    }
+                    if (report.type === 'local-candidate' && report.candidateType === 'host') {
+                        let address = report?.ip || report?.address
+                        if (address && !address.includes(':')) {
+                            prom_stats['ipAddress'] = (address)
+                            // console.log('ipAddress', prom_stats.ipAddress);
+                        }
+                    }
+                    if (report.type === "outbound-rtp" && report.mediaType === "audio") {
+
+                        let audioCodecId = report.codecId
+                        listOfCodecUsed.map((each) => {
+                            if (each.type === 'codec' && each.id === audioCodecId) {
+
+                                prom_stats['audioCodec'] = (each.mimeType)
+
+                            }
+                        })
+                    }
+                    if (report.type === "outbound-rtp" && report.mediaType === "video") {
+
+                        let videoCodecId = report.codecId
+                        listOfCodecUsed.map((each) => {
+                            if (each.type === 'codec' && each.id === videoCodecId) {
+
+                                prom_stats['videoCodec'] = (each.mimeType)
+
+                            }
+                        })
+
+                        // console.log('frame_rate', report);
+
+
+                        var bits = (report.bytesSent - prev_video_sent_bytes)
+
+                        var kps = bits / 1000
+
+                        // prom_stats['bandwidthUsed'] = (kps)
+
+                        var frame_diff = report.framesSent - prev_frames_sent
+
+                        var frameRate = frame_diff / 10
+
+                        prom_stats['frameRate'] = (report.framesPerSecond)
+
+                        // console.log('outbound-rtp', report);
+
+
+                        // console.log('framesPerSecond', prom_stats.frameRate)
+
+
+                        // prev_frames_sent = report.framesSent
+
+                        // if (kps < 56) {
+                        //     if (localStream) {
+                        //         localStream.getTracks().forEach(t => {
+                        //             if (t.kind === 'video') {
+                        //                 t.enabled = false;
+                        //                 connectionItem && connectionItem.func && connectionItem.func.mute('video', false)
+                        //             }
+                        //         });
+                        //     }
+                        // }
+                        // else {
+                        //     if (localStream) {
+                        //         localStream.getTracks().forEach(t => {
+                        //             if (t.kind === 'video' && videoHideStatus) {
+                        //                 t.enabled = true;
+                        //                 connectionItem && connectionItem.func && connectionItem.func.mute('video', true)
+                        //             }
+                        //         });
+                        //     }
+                        // }
+
+                        prev_video_sent_bytes = report.bytesReceived
+
+                        if (!prev_video_sent_bytes) {
+                            prev_video_sent_bytes = report.bytesSent;
+                        }
+
+                    }
+                })
+            })
+
+            socket.emit('conf_message', JSON.stringify({
+                encounterUid: connectionItem.encounterUid,
+                type: 'getStats',
+                id: remoteId,
+                from: connectionItem.uid,
+                stats: prom_stats
+            }))
+        })
+
+    }
+
+    var statsInterval;
+
+    const getBandwidth = () => {
+        statsInterval = setInterval(getStats, 15000)
+    }
+
+    const remoteMuteConference = async (type, status) => {
+        if (remoteStream) {
+            remoteStream.getTracks().forEach(t => {
+                if (t.kind === type) {
+                    t.enabled = status;
+                    connectionItem.func && connectionItem.func.remoteMute(type, status)
+                }
+            });
+        }
+    }
+
+
+    var prev_audio_id
+    var prev_video_id
+
+    const changeCamera = async (value, type) => {
+        // let constraints = {
+        //     audio: {
+        //         sampleRate: 16000,
+        //         channelCount: 1,
+        //         volume: 1.0,
+        //         echoCancellation: true,
+        //         deviceId: prev_audio_id ? { exact: prev_audio_id } : undefined
+        //     },
+        //     video: { deviceId: prev_video_id ? { exact: prev_video_id } : undefined, zoom: true, aspectRatio: 1.3333333333333333 }
+        // }
+        localStream.getTracks().forEach(track => {
+            track.stop();
+        })
+        if (type === 'audio') {
+            prev_audio_id = value
+        }
+        if (type === 'video') {
+            prev_video_id = value
+        }
+        let addstream;
+        let constraints = {
+            audio: {
+                echoCancellation: true,
+                autoGainControl: true,
+                noiseSuppression: true,
+                sampleRate : 48000,
+                sampleSize: 16,
+                deviceId: prev_audio_id ? { exact: prev_audio_id } : undefined
+            },
+            video: { deviceId: prev_video_id ? { exact: prev_video_id } : undefined, zoom: true, aspectRatio: 1.3333333333333333 }
+        }
+        addstream = await navigator.mediaDevices.getUserMedia(constraints);
+        localStream = addstream;
+        connectionItem.func && connectionItem.func.localvideo(localStream);
+        const [videoTrack] = await addstream.getVideoTracks();
+        const [audioTrack] = await addstream.getAudioTracks();
+
+        var getPeers;
+
+        peers.forEach(async (pc) => {
+            getPeers = pc.getSenders()
+        })
+
+        for (let i in getPeers) {
+            if (getPeers[i].track.kind === 'video') {
+                getPeers[i].replaceTrack(videoTrack)
+            }
+            if (getPeers[i].track.kind === 'audio') {
+                getPeers[i].replaceTrack(audioTrack)
+            }
+        }
+
+        if (type === 'video') {
+
+            const [track] = await addstream.getVideoTracks()
+
+            if (navigator.vendor) {
+                const capabilities = await track.getCapabilities();
+
+                const settings = await track.getSettings();
+
+                for (let ptz of ['pan', 'tilt', 'zoom']) {
+                    if (!(ptz in settings)) {
+                        connectionItem.func && connectionItem.func.ptzIShowHide(ptz, 'hide');
+
+                        // console.log('External camera does not support zoom functionality');
+                    }
+
+                    if (ptz in settings) {
+                        // console.log('External camera support zoom functionality');
+                        connectionItem.func && connectionItem.func.ptzIShowHide(ptz, 'show', capabilities, settings);
+                    }
+                };
+            }
+        }
+
+    }
+
+
+    navigator.mediaDevices.ondevicechange = (event) => {
+        getVideoInputDevices()
+
+    };
+
+    const changeOutputAudio = async (videoEl, value) => {
+        if (typeof videoEl.sinkId !== "undefined") {
+            await videoEl.setSinkId(value)
+                .then(() => {
+                    // console.log('Attached Audio Sucessfully');
+                })
+                .catch(error => {
+                    console.log('Attach Audio Error', error);
+                });
+        }
+    }
+
+    const controlPtzOptions = async (value, type) => {
+        const [track] = await localStream.getVideoTracks()
+
+        if (navigator.vendor) {
+            const capabilities = await track.getCapabilities();
+
+            const settings = await track.getSettings();
+            try {
+                const constraints = { advanced: [{ [type]: value }] };
+                await track.applyConstraints(constraints);
+            } catch (err) {
+                console.error('applyConstraints() failed: ', err);
+            }
+        }
+    }
+
+    const getVideoInputDevices = async () => {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const audioInputDevices = devices.filter(each => each.kind === "audioinput")
+        // prev_audio_id = audioInputDevices[0].deviceId
+        const audioOutputDevices = devices.filter(each => each.kind === "audiooutput")
+        const videoDevices = devices.filter(each => each.kind === "videoinput")
+        // prev_video_id = videoDevices[0].deviceId
+        connectionItem.func && connectionItem.func.displayDevices(videoDevices, audioOutputDevices, audioInputDevices);
+    }
+
+    const stopRemoteStream = (rid) => {
+        remoteStream.getTracks().forEach(track => {
+            if (track.kind === 'audio' || 'video') {
+                track.enabled = false;
+            }
+        })
+    }
+
+    const startRemoteStreaming = () => {
+        remoteStream.getTracks().forEach(track => {
+            if (track.kind === 'audio' || 'video') {
+                track.enabled = true;
+            }
+        })
+    }
+
+    const endMeeting = async () => {
+        socket.emit('conf_message', JSON.stringify({
+            encounterUid: connectionItem.encounterUid,
+            type: 'closeMeeting',
+            id: remoteId,
+            from: connectionItem.uid
+        }));
+        if (remoteStream) {
+            remoteStream.getTracks().forEach(track => track.stop());
+        }
+        if (localStream) {
+            localStream.getTracks().forEach(track => track.stop());
+        }
+        clearInterval(statsInterval)
+        tickleCandiate = [];
+        peers.forEach(pc => {
+            if (pc.getSenders().length > 0) {
+                pc.getSenders().forEach(async (each) => {
+                    await pc.removeTrack(each)
+                })
+            }
+            pc.close();
+            console.log('getPeers in endMeeting', pc.getSenders());
+            pc.localDescription = null;
+            pc.remoteDescription = null;
+            pc = null;
+        })
+        if (peers.has(connectionItem.uid)) {
+            peers.delete(connectionItem.uid);
+        }
+        socket.disconnect();
+        // console.log(localStream, remoteStream)
+        localStream = undefined;
+        remoteStream = undefined;
+        console.log('Close Meeting Called')
+    }
+
+    const localCloseMeeting = (rid) => {
+        socket.emit('conf_message', JSON.stringify({
+            encounterUid: connectionItem.encounterUid,
+            type: 'localClientDisconnect',
+            id: rid,
+            from: connectionItem.uid
+        }));
+        localStream.getTracks().forEach(track => track.stop());
+        tickleCandiate = [];
+        peers.forEach(pc => {
+            // pc.close();
+            pc.localDescription = null;
+            pc = null;
+        })
+        if (peers.has(connectionItem.uid)) {
+            peers.delete(connectionItem.uid);
+        }
+        localStream = undefined;
+        socket.disconnect();
+    }
+    const remoteCloseMeeting = (rid) => {
+        socket.emit('conf_message', JSON.stringify({
+            encounterUid: connectionItem.encounterUid,
+            type: 'remoteClientDisconnect',
+            id: rid,
+            from: connectionItem.uid
+        }));
+        remoteStream.getTracks().forEach(track => track.stop());
+        peers.forEach(pc => {
+            pc.remoteDescription = null;
+            pc = null;
+        })
+        remoteStream = undefined;
+    }
+
+    const changeVideoResolution = (val) => {
+        let resolution = {}
+        // if (navigator.vendor) {
+        //     switch (val) {
+        //         case '240p':
+        //             resolution = { minWidth: 426, minHeight: 240, idealWidth: 426, idealHeight: 240, aspectRatio: 1.77777777778 };
+        //             break;
+        //         case '360p':
+        //             resolution = { minWidth: 640, minHeight: 360, idealWidth: 640, idealHeight: 360, aspectRatio: 1.77777777778 };
+        //             break;
+        //         case '480p':
+        //             resolution = { minWidth: 854, minHeight: 480, idealWidth: 854, idealHeight: 480, aspectRatio: 1.77777777778 };
+        //             break;
+        //         case '720p':
+        //             resolution = { minWidth: 1280, minHeight: 720, idealWidth: 1280, idealHeight: 720, aspectRatio: 1.77777777778 };
+        //             break;
+        //         case "1080p":
+        //             resolution = { minWidth: 1920, minHeight: 1080, idealWidth: 2048, idealHeight: 1080, aspectRatio: 1.77777777778 };
+        //             break;
+        //         case "4k":
+        //             resolution = { minWidth: 2048, minHeight: 1080, idealWidth: 3840, idealHeight: 2160, aspectRatio: 1.77777777778 };
+        //             break;
+        //     }
+        // }
+        // if (navigator.vendor === "" && navigator.userAgent.includes('Firefox')) {
+        switch (val) {
+            case '240p':
+                resolution = { minWidth: 320, minHeight: 240, idealWidth: 320, idealHeight: 240, aspectRatio: 1.77777777778 };
+                break;
+            case '360p':
+                resolution = { minWidth: 480, minHeight: 360, idealWidth: 480, idealHeight: 360, aspectRatio: 1.77777777778 };
+                break;
+            case '480p':
+                resolution = { minWidth: 640, minHeight: 480, idealWidth: 640, idealHeight: 480, aspectRatio: 1.77777777778 };
+                break;
+            case '720p':
+                resolution = { minWidth: 960, minHeight: 720, idealWidth: 960, idealHeight: 720, aspectRatio: 1.77777777778 };
+                break;
+            case "1080p":
+                resolution = { minWidth: 1440, minHeight: 1080, idealWidth: 1440, idealHeight: 1080, aspectRatio: 1.77777777778 };
+                break;
+            case "4k":
+                resolution = { minWidth: 2048, minHeight: 1080, idealWidth: 3840, idealHeight: 2160, aspectRatio: 1.77777777778 };
+                break;
+        }
+        // }
+        if (localStream) {
+            localStream.getVideoTracks().forEach((track) => {
+                var videoConstrints = {
+                    width: { min: resolution.minWidth, ideal: resolution.idealWidth },
+                    height: { min: resolution.minHeight, ideal: resolution.idealHeight },
+                }
+                track.applyConstraints(videoConstrints)
+                    .then(() => {
+                        // console.log('applyConstraint success');
+                        connectionItem.func && connectionItem.func.resolutionError();
+                    })
+                    .catch(err => {
+                        if (err.name) {
+                            console.log('applyConstraint error', err.name);
+                            connectionItem.func && connectionItem.func.resolutionError(err.name, val);
+                        }
+                    });
+            })
+        }
+    }
+
+    return {
+        startCall,
+        acceptCall,
+        muteConference,
+        changeCamera,
+        getVideoInputDevices,
+        endMeeting,
+        localCloseMeeting,
+        remoteCloseMeeting,
+        changeOutputAudio,
+        controlPtzOptions,
+        changeVideoResolution,
+        startRemoteStreaming,
+        remoteMuteConference,
+        stopRemoteStream
+    }
+}
+
+
+const getUserMedia = async () => {
+
+    const  constraints = {
+         audio: { 
+             echoCancellation: true,
+             autoGainControl: true,
+             noiseSuppression: true,
+             sampleRate : 48000,
+             sampleSize: 16
+         },
+         video: { aspectRatio: 1.3333333333333333 }
+         //         video: true
+     }
+     // console.log('constraints', constraints);
+ 
+     const stream = await navigator.mediaDevices.getUserMedia(constraints);
+     // dispatch('localvideo', stream);
+     return stream;
+ }
+
+const createPeerConnection = async (id, socket, connectionItem, from) => {
+    const pc = new RTCPeerConnection({ iceServers, sdpSemantics:'unified-plan' });
+    console.log("id before icecandidate event::", id, from)
+    pc.addEventListener('icecandidate', (e) => {
+        const { candidate } = e;
+        console.log("candidate in icecandidate::", candidate)
+        /*
+        * the following code block demonstrates a failure to connect.
+        * Do not use in production.
+        if (candidate && candidate.candidate !== '') {
+            const parts = candidate.candidate.split(' ');
+            parts[5] = 10000; // replace port with 10000 to make ice fail.
+            ws.send(JSON.stringify({
+                type: 'candidate',
+                candidate: {
+                    candidate: parts.join(' '),
+                    sdpMid: candidate.sdpMid,
+                    sdpMLineIndex: candidate.sdpMLineIndex,
+                },
+                id,
+            }));
+            return;
+        }
+        */
+        console.log('Candidate to ', id, from);
+        socket.emit('conf_message', JSON.stringify({
+            encounterUid: connectionItem.encounterUid,
+            type: 'candidate',
+            candidate,
+            id: from,
+        }));
+    });
+    pc.addEventListener('track', (e) => {
+        remoteStream = e.streams[0]
+        console.log('remotevideo', e.streams[0]);
+        connectionItem.func && connectionItem.func.remotevideo && connectionItem.func.remotevideo(e.streams[0]);
+    });
+    pc.addEventListener('iceconnectionstatechange', () => {
+        console.log(id, 'iceconnectionstatechange', pc.iceConnectionState);
+    });
+    pc.addEventListener('connectionstatechange', () => {
+        console.log(id, 'connectionstatechange', pc.connectionState);
+        if (pc.connectionState === 'connected') {
+            // hangupBtn.disabled = false;
+            // dispatch('call-connected', true);
+            // pc.getStats().then(onConnectionStats);
+        }
+    });
+
+    pc.addEventListener('signalingstatechange', () => {
+        console.log(id, 'signalingstatechange', pc.signalingState);
+    });
+
+    // let lastResult = null; // the last getStats result.
+    // const intervalId = setInterval(async () => {
+    //     if (pc.signalingState === 'closed') {
+    //         clearInterval(intervalId);
+    //         return;
+    //     } //getUserMedia
+    //     lastResult = await queryBitrateStats(pc, lastResult);
+    // }, 2000);
+    peers.set(id, pc);
+    console.log("peers peers", peers)
+    return pc;
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pharmacy Inventory</title>
+  <link rel="stylesheet" href="inventorystyle.css">
+    
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pharmacy Inventory</h1>
+      <div style="text-align:right;color:var(--muted)">Local data (saved in browser)</div>
+    </header>
+
+    <div class="grid top" style="margin-top:18px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Products</strong>
+          <div class="controls">
+            <input id="search" placeholder="Search name or barcode" />
+            <select id="filterCategory">
+              <option value="">All categories</option>
+            </select>
+            <button id="exportBtn" class="ghost">Export CSV</button>
+            <button id="clearBtn" class="ghost">Clear data</button>
+          </div>
+        </div>
+
+        <div id="tableWrap">
+          <table id="productsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Barcode</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Price</th>
+                <th>Expiry</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="productsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="footer">
+          <div id="summary">0 items • Total value ₹0.00</div>
+          <div id="lowCount"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <strong>Add / Edit Product</strong>
+          <form id="productForm" style="margin-top:12px">
+            <div class="row">
+              <div style="flex:1">
+                <label>Name</label>
+                <input id="name" required />
+              </div>
+              <div style="width:140px">
+                <label>Barcode</label>
+                <input id="barcode" />
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:8px">
+              <div style="flex:1">
+                <label>Category</label>
+                <input id="category" placeholder="e.g. Antibiotic" />
+              </div>
+              <div style="width:120px">
+                <label>Stock</label>
+                <input id="stock" type="number" min="0" value="0" />
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:8px">
+              <div style="flex:1">
+                <label>Price (₹)</label>
+                <input id="price" type="number" min="0" step="0.01" value="0" />
+              </div>
+              <div style="width:140px">
+                <label>Expiry date</label>
+                <input id="expiry" type="date" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button id="saveBtn">Save product</button>
+              <button id="resetBtn" type="button" class="ghost">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <strong>Quick actions</strong>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <button id="addSample">Add sample items</button>
+            <button id="restockAll" class="ghost">Restock low (<5) to 20</button>
+            <button id="removeExpired" class="ghost">Remove expired</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;text-align:center;color:var(--muted);font-size:13px">Built with plain HTML/CSS/JS — data stored in localStorage</div>
+  </div>
+
+  <script src="inventoryscript.js"></script>
+   
+</body>
+</html>

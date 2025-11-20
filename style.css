@@ -1,0 +1,554 @@
+/* ===== Reset & Base ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: ;
+}
+
+body {
+  background: hsl(90, 20%, 96%);
+  color: #333;
+  line-height: 1.6;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* ===== Header ===== */
+header {
+  background: #fff;
+  color: black;
+  padding: 5px 10px;
+  display: flex;
+  justify-content:space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+header h1 {
+  font-size: 1.6rem;
+}
+
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fname {
+  color:rgba(44, 111, 106, 1);
+  font-size: 1.8rem;
+}
+
+.sname {
+  color:rgba(214, 40, 40, 1);
+  font-size: 1.8rem;
+}
+.sidebar btnbtn-success{
+    width:50px;
+    height: 50px;
+}
+
+/* ===== Navigation ===== */
+nav {
+  background-color: #0e6562;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  padding: 10px;
+}
+
+nav a {
+  color: rgb(237, 231, 231);
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  color: rgba(214, 40, 40, 1);
+}
+
+/* ===== Hero Section ===== */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 20px;
+  background:#f1fff1;
+  
+}
+
+.hero-text {
+  flex: 1;
+  min-width: 280px;
+  padding: 20px;
+}
+
+.hero-text p {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.hero-text button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  background: #0066cc;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: 0.3s;
+}
+
+.hero-text button:hover {
+  background: #004d99;
+  transform: scale(1.05);
+}
+
+.hero img {
+  flex: 1;
+  max-width: 600px;
+  border-radius: 10px;
+  margin: 10px auto;
+}
+
+/* ===== Moving Image Strip (ABHA notice replacement) ===== */
+.container {
+  border: 10px solid #87c4b6;
+  border-left: 0px;
+  border-right: 0px;
+  margin: 10px 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.quote{
+  background-color: white;
+}
+.quote button{
+    background-color: rgb(5, 205, 138);
+    
+}
+
+.container img {
+  margin: 7px;
+  animation: move 10s linear infinite;
+}
+
+@keyframes move {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ===== ABHA Box ===== */
+.abha-box {
+  background-color: rgb(135, 196, 182) ;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* ===== Quote Section ===== */
+.quote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 80px;
+  border-radius: 10px;
+  background-color: #dae6e9;
+  
+}
+
+.quote img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  background: rgb(154, 221, 228);
+  border-radius: 8px;
+}
+
+.quote button {
+  width: 100%;
+  max-width: 300px;
+  height: 50px;
+  border-radius: 4px;
+}
+
+/* ===== Select (Language) ===== */
+select {
+  margin-top: 20px;
+  padding: 8px 15px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+  background: #f9f9f9;
+  transition: all 0.3s ease;
+}
+
+.lang select {
+  width: 100px;
+  height: 40px;
+  background-color: #ff1100;
+}
+
+select:hover {
+  border-color: #0077cc;
+  background: #eef6ff;
+}
+
+/* ===== Features Section ===== */
+.section {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.section h2,
+.section h3 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: #0066cc;
+}
+
+.features {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.feature {
+  background: white;
+  width: 280px;
+  margin: 10px;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: 0.3s;
+}
+
+.feature:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+.chat{
+display: flex;
+border-radius: 4px;
+background-color:rgba(229, 246, 229, 0.803);;
+}
+.chat img{
+  padding-top: 20px;
+  padding-left: 5px;
+}
+
+
+
+/* ===== Consultation Section ===== */
+.sectioncontact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 20px;
+  padding: 20px 20px;
+  background-color:#f1fff1;;
+}
+.sectionivr{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 20px;
+  padding: 20px 20px;
+  background-color:#f1fff1;;
+}
+.consult {
+  background: rgb(241, 255, 241);;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 20px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  max-width: 250px;
+  height:fit-content;
+}
+.consultivr{
+   background: #8ec7cb;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width:300px;
+
+}
+
+.consult h2,
+.consult h3 {
+  color: red;
+  margin-bottom: 10px;
+}
+.consultivr h2,
+.consultivr h3 {
+  color: red;
+  margin-bottom: 10px;
+}
+
+/* Call / WeChat Buttons */
+.call-btn,
+.wechat-btn {
+  width: 150px;
+  height: 40px;
+  border-radius: 5px;
+
+  border: 3px solid black;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1597ae;
+  color: #151a1b;
+  
+  cursor: pointer;
+}
+
+.call-btn:hover,
+.wechat-btn:hover {
+  background: #185781;
+}
+
+/* ===== PDF Cards ===== */
+.guides {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  background-color: #cad5d37f;
+  padding: 20px;
+  border:2px solid grey;
+  border-radius: 4px;
+}
+
+.pdf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #f8f8f8;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  width: 220px;
+  text-align: center;
+}
+
+.pdf-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.pdf-card img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.pdf-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 5px 0;
+  color: #333;
+}
+
+.pdf-size {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.pdf-download {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #e63946;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pdf-download:hover {
+  background: #c82333;
+}
+
+/* ===== Footer ===== */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #4a76a1;
+  color: white;
+  margin-top: 30px;
+}
+
+/* ===== Responsive Fixes ===== */
+@media (max-width: 992px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero img {
+    max-width: 100%;
+  }
+
+  .quote {
+    flex-direction: column;
+  }
+
+  .call-btn,
+  .wechat-btn {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+@media (max-width: 600px) {
+  nav {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+
+  .hero-text h1 {
+    font-size: 1.4rem;
+  }
+
+  .features {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+    .slider-container {
+      display: flex;
+      flex-wrap: nowrap;
+
+      width: 121%;
+      max-width: 1073px;
+      overflow-x: scroll;
+      position: relative;
+    }
+    
+  
+
+    .slider {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+      width: 100%;
+      
+    }
+
+    .card {
+      width: 250px;
+      height: 210px;
+      margin: 10px;
+      background: #f3f6f6;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      padding: 20px;
+      flex-shrink: 0;
+    }
+
+    .card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: -3px;
+    }
+
+    .card h3 {
+      margin: 10px 0 5px;
+      color: black;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #050404;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #007bff;
+      color: #0c0c0c;
+      border: none;
+      padding: 10px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      transition: 0.3s;
+    }
+
+    .arrow:hover {
+      background: #0056b3;
+    }
+
+    .arrow-left {
+      left: -40px;
+    }
+
+    .arrow-right {
+      right: -40px;
+    }
+    @media (max-width: 992px) {
+      .card {
+        min-width: 240px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        min-width: 200px;
+      }
+    }
+  
+
+    @media (max-width: 992px) {
+      .slider-container {
+        width: 100%;
+      }
+
+      .card {
+        min-width: 90%;
+        margin: 10px auto;
+      }
+
+      .arrow {
+        display: none; /* hide arrows on small screens, can swipe */
+      }
+      
+    }
+  
+
+
+   
+
+    
+      
+
+
+  
+

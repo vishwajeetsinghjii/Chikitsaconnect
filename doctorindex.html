@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TeleMed — Doctor Portal</title>
+  <link rel="stylesheet" href="docstyle.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="brand">
+        <div class="logo"><img width="55px" src="ChikitsacOnnect.jpg" alt="" ></div>
+        <div>
+          <div id="name" style="font-weight:800"><span class="fname">Chikitsa</span><span class="sname">Connect</span> </div>
+          <div style="font-size:12px;color:var(--muted)">Doctor portal</div>
+        </div>
+      </div>
+
+      <nav class="nav" role="navigation" aria-label="Main navigation">
+        <button class="active" data-view="dashboard">🏥 Dashboard</button>
+        <button data-view="appointments">📅 Appointments</button>
+        <button data-view="patients">👥 Patients</button>
+        <button data-view="messages">✉️ Messages</button>
+        <button data-view="profile">⚙️ Profile</button>
+        <button id="logout" style="margin-top:16px;background:transparent;border:0;color:#ef4444;font-weight:700;">Logout</button>
+      </nav>
+
+      <div style="position:absolute;bottom:20px;left:20px;right:20px;font-size:13px;color:var(--muted)">Only authorized doctors may access this portal. Contact admin for credentials.</div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search" role="search">
+          <svg width="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="#94a3b8" stroke-width="1.5"></circle></svg>
+          <input id="globalSearch" placeholder="Search patients, appointments, messages..." />
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="text-align:right">
+            <div style="font-weight:700">Dr. Sanu Raj</div>
+            <div style="font-size:13px;color:var(--muted)">Cardiologist</div>
+          </div>
+          <div class="avatar">AS</div>
+        </div>
+      </div>
+
+      <div id="view-dashboard">
+        <div class="card-row">
+          <div class="card">
+        
+          <div class="card1" >
+            <h3>Today's Appointments</h3>
+            <div class="big" id="countApps">0</div>
+            <div style="color:var(--muted);font-size:13px;margin-top:8px">Tap Appointments tab for full list</div>
+          </div>
+          </div>
+          <div class="card">
+          <div class="card2" >
+            <h3>Pending Messages</h3>
+            <div class="big" id="countMsgs">0</div>
+            <div style="color:var(--muted);font-size:13px;margin-top:8px">Reply quickly to keep patients happy</div>
+          </div>
+        </div>
+          <div class="card3" >
+            <h3>Active Patients</h3>
+            <div class="big" id="countPatients">0</div>
+            <div style="color:var(--muted);font-size:13px;margin-top:8px">Patients with records in portal</div>
+          
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <h3 style="margin:0 0 12px">Upcoming Appointments</h3>
+          <div style="overflow:auto">
+            <table id="appointmentsTable" aria-describedby="Upcoming Appointments">
+              <thead><tr><th>Patient</th><th>Time</th><th>Type</th><th>Notes</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3 style="margin-top:0">Patients</h3>
+            <div id="patientsList"></div>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top:0">Messages</h3>
+            <div class="msg-list" id="messagesList"></div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <input id="msgText" placeholder="Write quick reply..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #eef2ff" />
+              <button id="sendMsg" class="action-btn">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-appointments" style="display:none">
+        <div class="panel">
+          <h3>All Appointments</h3>
+          <div style="margin-top:12px;overflow:auto">
+            <table id="allAppointmentsTable"><thead><tr><th>Patient</th><th>Date & Time</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-patients" style="display:none">
+        <div class="panel">
+          <h3>Patients</h3>
+          <div id="allPatients" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div id="view-messages" style="display:none">
+        <div class="panel">
+          <h3>Messages</h3>
+          <div id="allMessages" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div id="view-profile" style="display:none">
+        <div class="panel">
+          <h3>Profile</h3>
+          <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <input id="docName" placeholder="Name" />
+            <input id="docSpec" placeholder="Speciality" />
+            <input id="docEmail" placeholder="Email" />
+            <input id="docPhone" placeholder="Phone" />
+          </div>
+          <div style="text-align:right;margin-top:12px">
+            <button id="saveProfile" class="action-btn">Save</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- LOGIN modal: client-only simple auth simulation -->
+  <div id="loginModal" class="modal" role="dialog" aria-modal="true">
+    <div class="login-box">
+      <h2>Doctor sign in</h2>
+      <div style="color:var(--muted);font-size:13px">Enter your doctor code to access the portal.</div>
+      <div class="field">
+        <label for="docCode">Doctor code</label>
+        <input id="docCode" placeholder="e.g. doctor123" />
+      </div>
+      <div class="login-actions">
+        <button id="tryDemo" class="small-btn">Demo account</button>
+        <button id="loginBtn" class="action-btn">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChikitsaConnect</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><img width="45px" src="ChikitsacOnnect.jpg" alt="" ><span  class="fname">Chikitsa</span><span class="sname">Connect</span></h1>
+  <nav>
+    <a href="epharmacy.html">Home</a>
+    <a href="inventory.html">Info</a>
+    
+    
+  
+  </nav>
+</header>
+
+<section class="section">
+  <h2>💊 E-Pharmacy</h2>
+  <form id="pharmacyForm">
+    <input type="text" id="patient" placeholder="Your Name" required><br>
+    <input type="text" id="medicine" placeholder="Enter Medicine Name" required><br>
+    <input type="number" id="quantity" placeholder="Quantity" required><br>
+    <button type="submit">Order Now</button>
+  </form>
+  <p id="orderMsg"></p>
+</section>
+
+<script>
+document.getElementById("pharmacyForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  let patient = document.getElementById("patient").value;
+  let medicine = document.getElementById("medicine").value;
+  let qty = document.getElementById("quantity").value;
+
+  // Save pharmacy order to localStorage
+  let orders = JSON.parse(localStorage.getItem("pharmacyOrders")) || [];
+  orders.push({ patient, medicine, qty });
+  localStorage.setItem("pharmacyOrders", JSON.stringify(orders));
+
+  document.getElementById("orderMsg").innerText =
+    "✅ Order placed: " + qty + " x " + medicine + " for " + patient;
+  
+  document.getElementById("pharmacyForm").reset();
+});
+</script>
+
+<footer><p>© 2025 ChikitsaConnect</p></footer>
+</body>
+</html>

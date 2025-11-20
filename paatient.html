@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Prescription Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f0f0; }
+        .container { max-width: 600px; margin: auto; padding: 20px; background: white; border-radius: 10px; }
+        #prescriptionDisplay { white-space: pre-wrap; border: 1px solid #ccc; padding: 10px; min-height: 200px; margin-top: 10px; }
+        input, button { width: 100%; padding: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Your Prescription</h2>
+    <input type="text" id="patientId" placeholder="Enter your Patient ID">
+    <button onclick="fetchPrescription()">Get Prescription</button>
+    <div id="prescriptionDisplay">No prescription available.</div>
+</div>
+
+<script>
+    function fetchPrescription() {
+        const patientId = document.getElementById('patientId').value;
+        const displayElement = document.getElementById('prescriptionDisplay');
+
+        if(!patientId){
+            alert("Please enter your Patient ID.");
+            return;
+        }
+
+        let data = JSON.parse(localStorage.getItem("prescriptions") || "{}");
+        if(data[patientId]){
+            displayElement.textContent = data[patientId];
+        } else {
+            displayElement.textContent = "No prescription found for this ID.";
+        }
+    }
+</script>
+</body>
+</html>

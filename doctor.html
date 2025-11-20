@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ChikitsaConnect | Doctor Panel</h1>
+  <nav>
+    <a href="doctorindex.html">Home</a>
+    <a href="doctor.html">Dashboard</a>
+    <a href="doctor-login.html">Logout</a>
+  </nav>
+</header>
+
+<section class="section">
+  <h2>👨‍⚕️ Doctor Dashboard</h2>
+
+  <!-- Profile -->
+  <div class="feature" style="margin:auto;max-width:500px;">
+    <h3>Welcome, Dr. Wang</h3>
+    <p>Specialty: Cardiologist</p>
+    <p>Status: <span style="color:green;font-weight:bold;">Online</span></p>
+  </div>
+
+  <!-- Appointments -->
+  <h3 style="margin-top:30px;">📅 Patient Appointments</h3>
+  <table border="1" style="margin:auto;border-collapse:collapse;width:90%;max-width:800px;">
+    <tr style="background:#0066cc;color:white;">
+      <th>Patient</th><th>Date</th><th>Time</th><th>Doctor</th><th>Action</th>
+    </tr>
+    <tbody id="apptTable"></tbody>
+  </table>
+  <script>
+// Load appointments from localStorage
+function loadAppointments() {
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+  let table = document.getElementById("apptTable");
+  table.innerHTML = "";
+
+  if (appointments.length === 0) {
+    table.innerHTML = "<tr><td colspan='5'>No appointments yet</td></tr>";
+    return;
+  }
+
+  appointments.forEach(appt => {
+    let row = `<tr>
+      <td>${appt.name}</td>
+      <td>${appt.date}</td>
+      <td>${appt.time}</td>
+      <td>${appt.doctor}</td>
+      <td><button onclick="startCall('${appt.name}')">Start Call</button></td>
+    </tr>`;
+    table.innerHTML += row;
+  });
+}
+
+// Load pharmacy orders from localStorage
+function loadOrders() {
+  let orders = JSON.parse(localStorage.getItem("pharmacyOrders")) || [];
+  let table = document.getElementById("orderTable");
+  table.innerHTML = "";
+
+  if (orders.length === 0) {
+    table.innerHTML = "<tr><td colspan='4'>No pharmacy orders yet</td></tr>";
+    return;
+  }
+
+  orders.forEach(order => {
+    let row = `<tr>
+      <td>${order.patient}</td>
+      <td>${order.medicine}</td>
+      <td>${order.qty}</td>
+      <td><span style='color:green;font-weight:bold;'>Pending</span></td>
+    </tr>`;
+    table.innerHTML += row;
+  });
+}
+
+function startCall(patient) {
+  alert("📞 Starting video call with " + patient);
+}
+
+// Load both on page open
+window.onload = function() {
+  loadAppointments();
+  loadOrders();
+};
+</script>
+
+  <!-- Add inside <section class="section"> after Appointments -->
+
+  <!-- Pharmacy Orders -->
+  <h3 style="margin-top:30px;">💊 Pharmacy Orders</h3>
+  <table border="1" style="margin:auto;border-collapse:collapse;width:90%;max-width:800px;">
+    <tr style="background:#28a745;color:white;">
+      <th>Patient</th><th>Medicine</th><th>Quantity</th><th>Status</th>
+    </tr>
+    <tbody id="orderTable"></tbody>
+  </table>
+
+
+  <!-- Messages -->
+  <h3 style="margin-top:30px;">💬 Patient Messages</h3>
+  <div id="messages" style="margin:auto;max-width:800px;text-align:left;background:white;padding:15px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.1);">
+    <p><b>John Lee:</b> Doctor, should I take medicine before breakfast?</p>
+    <p><b>Amy Chen:</b> My chest pain is back. Please advise 🙏</p>
+  </div>
+</section>
+
+<script>
+// Load appointments from localStorage
+function loadAppointments() {
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+  let table = document.getElementById("apptTable");
+  table.innerHTML = "";
+
+  if (appointments.length === 0) {
+    table.innerHTML = "<tr><td colspan='5'>No appointments yet</td></tr>";
+    return;
+  }
+
+  appointments.forEach((appt, index) => {
+    let row = `<tr>
+      <td>${appt.name}</td>
+      <td>${appt.date}</td>
+      <td>${appt.time}</td>
+      <td>${appt.doctor}</td>
+      <td><button onclick="startCall('${appt.name}')">Start Call</button></td>
+    </tr>`;
+    table.innerHTML += row;
+  });
+}
+
+function startCall(patient) {
+  alert("📞 Starting video call with " + patient);
+}
+
+// Load when page opens
+window.onload = loadAppointments;
+</script>
+
+<footer><p>© 2025 ChikitsaConnect. Doctor Dashboard.</p></footer>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>TeleMed CN+</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="symptom.html">AI Checker</a>
+    <a href="patient.html">Appointment</a>
+    <a href="epharmacy.html">Pharmacy</a>
+    <a href="doctor.html">Doctor Panel</a>
+  </nav>
+</header>
+
+<section class="section">
+  <h2>📅 Book Appointment</h2>
+  <form id="appointmentForm">
+    <input type="text" id="name" placeholder="Full Name" required><br>
+    <input type="date" id="date" required><br>
+    <input type="time" id="time" required><br>
+    <select id="doctor">
+      <option>Dr. Wang (Cardiologist)</option>
+      <option>Dr. Li (Pediatrician)</option>
+      <option>Dr. Chen (Dermatologist)</option>
+    </select><br>
+    <button type="submit">Confirm Appointment</button>
+  </form>
+  <p id="confirmation"></p>
+</section>
+
+<script>
+document.getElementById("appointmentForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  let name = document.getElementById("name").value;
+  let date = document.getElementById("date").value;
+  let time = document.getElementById("time").value;
+  let doctor = document.getElementById("doctor").value;
+
+  // Save appointment in localStorage
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+  appointments.push({ name, date, time, doctor });
+  localStorage.setItem("appointments", JSON.stringify(appointments));
+
+  document.getElementById("confirmation").innerText =
+    "✅ Appointment booked for " + name + " with " + doctor + " on " + date + " at " + time;
+  
+  // Reset form
+  document.getElementById("appointmentForm").reset();
+});
+</script>
+
+<footer><p>© 2025 TeleMed CN+.</p></footer>
+</body>
+</html>

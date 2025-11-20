@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | ChikitsaConnect</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    /* Reset & Base */
+    body, html { margin:0; padding:0; font-family: 'Arial', sans-serif; background: #f2f7f9; color: #333; }
+    a { text-decoration: none; }
+
+    /* Navbar */
+    nav.navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #2b7a78; color: #fff; padding: 0.8rem 2rem;
+      position: sticky; top: 0; z-index: 1000;
+    }
+    nav.navbar .logo { font-size: 1.5rem; font-weight: bold; }
+    nav.navbar .nav-links { display: flex; gap: 1.5rem; }
+    nav.navbar .nav-links a { color: #fff; font-weight: bold; transition: color 0.3s; }
+    nav.navbar .nav-links a:hover { color: #ff6f61; }
+
+    /* Hero */
+    header {
+      text-align: center; padding: 1.5rem 1rem; background: linear-gradient(135deg,#2b7a78,#3aa79f);
+    }
+    header img { width: 200px; border-radius: 10px; margin-bottom: 1rem; }
+    header h1 { margin:0.5rem 0; font-size: 2.2rem; color:#fff; }
+    header p { margin:0.3rem 0 1rem; color: #f0f0f0; font-size:1.1rem; }
+
+    /* Container */
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+    /* Section Titles */
+    h2 { text-align: center; color: #2b7a78; margin:2rem 0; }
+
+    /* Alternating Features */
+    .feature-section {
+      display: flex; align-items: center; gap:2rem; margin:3rem 0; flex-wrap: wrap;
+      padding: 1rem; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); background:#fff;
+      opacity: 0; transform: translateY(20px); animation: fadeIn 1s forwards; animation-play-state: paused;
+    }
+    .feature-section:nth-child(even) { flex-direction: row-reverse; }
+    .feature-section img { flex:1 1 300px; max-width:300px; border-radius:12px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .feature-section .feature-text { flex:1 1 400px; }
+    .feature-section h3 { color:#ff6f61; margin-bottom:0.5rem; }
+    .feature-section p { line-height:1.5; margin-bottom:1rem; }
+    .feature-section .btn { display:inline-block; padding:0.6rem 1.4rem; background:#2b7a78; color:#fff; border-radius:8px; font-weight:bold; transition:0.3s; }
+    .feature-section .btn:hover { background:#3aa79f; }
+
+    /* Problem & Vision Sections */
+    .section { display:flex; flex-wrap:wrap; gap:2rem; margin:3rem 0; align-items:center; opacity:0; transform:translateY(20px); animation:fadeIn 1s forwards; animation-play-state: paused; }
+    .section img { flex:1 1 400px; max-width:400px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.2); }
+    .section div { flex:1 1 500px; }
+    .section:nth-child(even) { flex-direction: row-reverse; }
+
+    /* Footer */
+    footer { background:#17252a; color:#fff; text-align:center; padding:2rem 1rem; margin-top:3rem; }
+    footer a { color:#fff; margin:0 10px; transition:0.3s; }
+    footer a:hover { color:#ff6f61; }
+
+    @media(max-width:768px){
+      .feature-section, .section { flex-direction: column; text-align:center; }
+      .feature-section img, .section img { margin-bottom:1rem; }
+    }
+
+    /* Animation */
+    @keyframes fadeIn { to { opacity:1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">ChikitsaConnect</div>
+    <div class="nav-links">
+      <a href="landing.html">Home</a>
+      <a href="#about">About Us</a>
+      <a href="#support">Support</a>
+      <a href="#login">Login/Signup</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header>
+    <img src="https://img.freepik.com/free-vector/telemedicine-online-medical-consultation_52683-46506.jpg" alt="Telemedicine Illustration">
+    <h1>Connecting Rural India to Quality Healthcare</h1>
+    <p>Book appointments, check symptoms, and consult doctors online – anytime, anywhere.</p>
+    <a href="https://wa.me/+15551577532" class="btn">Start Chat on WhatsApp</a>
+  </header>
+
+  <div class="container" id="about">
+
+    <!-- Feature 1 -->
+    <div class="feature-section fade-in">
+      <img src="https://img.icons8.com/fluency/96/online-support.png" alt="Telemedicine">
+      <div class="feature-text">
+        <h3>Multilingual Telemedicine</h3>
+        <p>Video consultations with doctors in local languages, enabling patients in rural areas to communicate easily and get accurate medical advice.</p>
+        <a href="https://wa.me/+15551577532" class="btn">Book Appointment</a>
+      </div>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="feature-section fade-in">
+      <img src="https://img.icons8.com/external-flaticons-lineal-color-flat-icons/64/000000/external-health-medical-flaticons-lineal-color-flat-icons-2.png" alt="Health Records">
+      <div class="feature-text">
+        <h3>Offline Health Records</h3>
+        <p>All patient records are digitized and can be accessed offline, ensuring that medical history is always available, even in low-connectivity areas.</p>
+      </div>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="feature-section fade-in">
+      <img src="https://img.icons8.com/fluency/96/medicine-bottle.png" alt="Medicine Stock">
+      <div class="feature-text">
+        <h3>Real-Time Medicine Availability</h3>
+        <p>Check medicine stock at local pharmacies instantly, saving time and avoiding unnecessary trips. Alerts notify patients about availability changes.</p>
+      </div>
+    </div>
+
+    <!-- Feature 4 -->
+    <div class="feature-section fade-in">
+      <img src="https://img.icons8.com/fluency/96/artificial-intelligence.png" alt="AI Symptom Checker">
+      <div class="feature-text">
+        <h3>AI Symptom Checker</h3>
+        <p>Optimized for low-bandwidth areas, this AI-driven tool provides guidance based on symptoms entered, helping patients decide next steps quickly and safely.</p>
+        <a href="#" class="btn">Check Symptoms</a>
+      </div>
+    </div>
+
+    <!-- Feature 5 -->
+    <div class="feature-section fade-in">
+      <img src="https://img.icons8.com/fluency/96/scalable.png" alt="Scalable Model">
+      <div class="feature-text">
+        <h3>Scalable & Sustainable Model</h3>
+        <p>The platform can be extended across rural India, helping local doctors manage patients efficiently and improving health infrastructure sustainability.</p>
+      </div>
+    </div>
+
+    <!-- Problem Section -->
+    <div class="section fade-in">
+      <img src="https://www.tribuneindia.com/sortd-service/imaginary/v22-01/jpg/large/high?url=dGhldHJpYnVuZS1zb3J0ZC1wcm8tcHJvZC1zb3J0ZC9tZWRpYTdkMGRjNmQwLTRlODAtMTFlZi05NmNkLTAzMWE4OWU3OWU1ZC5qcGc=" alt="Rural Healthcare">
+      <div>
+        <h2>The Problem</h2>
+        <p>Nabha and 173 surrounding villages face healthcare challenges. Civil Hospital operates below 50% staff capacity, with patients traveling long distances only to find specialists unavailable or medicines out of stock. Delays in care increase financial and health risks.</p>
+      </div>
+    </div>
+
+    <!-- Vision Section -->
+    <div class="section fade-in">
+      <div>
+        <h2>Our Vision</h2>
+        <p>We aim to ensure that every individual in rural India has access to timely and reliable healthcare. By combining technology, AI, and local doctor networks, ChikitsaConnect strengthens healthcare access, reduces unnecessary hospital visits, and improves health outcomes across communities.</p>
+        <a href="#contact" class="btn">Get Involved</a>
+      </div>
+      <img src="https://img.freepik.com/free-vector/online-doctor-consultation_23-2148864341.jpg" alt="Vision Illustration">
+    </div>
+
+    <!-- Contact / CTA -->
+    <div id="contact" class="section fade-in" style="flex-direction: column; text-align:center;">
+      <h2>Connect with ChikitsaConnect</h2>
+      <p>Start your consultation, check symptoms, or book appointments instantly via WhatsApp.</p>
+      <a href="https://wa.me/+1 (555) 157-7532" class="btn">Chat on WhatsApp</a>
+      <a href="#" class="btn">Book Appointment</a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 ChikitsaConnect | All Rights Reserved</p>
+    <p>
+      <a href="#"><i class="fab fa-facebook"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+    </p>
+  </footer>
+
+  <script>
+    // Fade-in animation on scroll
+    const faders = document.querySelectorAll('.fade-in');
+    const appearOnScroll = new IntersectionObserver(function(entries, observer){
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.style.animationPlayState = 'running';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    faders.forEach(fader => appearOnScroll.observe(fader));
+
+    // Carousel functionality (if you want to add carousel images)
+  </script>
+
+
+
+</body>
+</html>
